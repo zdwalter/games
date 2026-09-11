@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>游戏铺 · Sopher's Games</title>
+<meta name="description" content="自己做的网页游戏，都是打开就能玩的。">
+<link rel="stylesheet" href="portal.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='9' width='24' height='15' rx='6' fill='%23d9a441' stroke='%232a2521' stroke-width='2'/%3E%3Cpath d='M11 14v5M8.5 16.5h5' stroke='%232a2521' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='15' r='1.6' fill='%232a2521'/%3E%3Ccircle cx='24' cy='18' r='1.6' fill='%232a2521'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<div class="paper-fiber" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="sign">
+      <p class="eyebrow">SOPHER'S GAMES</p>
+      <h1>游戏铺</h1>
+      <p class="tagline">自己写着玩的网页游戏 · 打开就能玩，不用装任何东西</p>
+    </div>
+    <div class="counter">
+      <span class="counter-label">在架</span>
+      <b id="gameCount">2</b>
+      <span class="counter-label">款</span>
+    </div>
+  </div>
+  <svg class="sign-board" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M8 20 C120 8 300 26 480 14 C660 3 840 24 1020 12 C1110 6 1160 16 1192 20"
+          fill="none" stroke="#b3812a" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+  </svg>
+</header>
+
+<main class="wrap">
+
+  <section class="shelf" aria-label="游戏列表">
+
+    <!-- ============ 塞尔达 ============ -->
+    <article class="game" data-tags="手绘 横版格斗 动作">
+      <a class="cover" href="zelda/game.html" aria-label="进入 海拉鲁手绘本">
+        <img src="assets/zelda-cover.jpg" alt="纸上对决 游戏画面" loading="lazy" width="900" height="506">
+        <span class="badge badge--live">可玩</span>
+        <span class="cover-hint">▶ 直接开打</span>
+      </a>
+      <div class="body">
+        <div class="head">
+          <h2>海拉鲁手绘本 <span class="sub">纸上对决</span></h2>
+          <p class="latin">Hyrule Sketchbook · Paper Duel</p>
+        </div>
+        <p class="desc">
+          一本手绘的塞尔达同人绘本，外加一个用它的人物和道具做成的横版格斗。
+          <b>十大关</b>，每关一套地貌和一只专属 Boss——草原、火山、雪山、湖泊、天空浮岛、海拉鲁城堡……
+          所有画面都是代码画的，线条会像手绘动画那样一直轻轻抖动。
+        </p>
+        <ul class="tags">
+          <li>手绘</li><li>横版格斗</li><li>十大关</li><li>十个 Boss</li><li>内置 AI 代打</li><li>键盘 / 触屏</li>
+        </ul>
+        <div class="acts">
+          <a class="btn btn--primary" href="zelda/game.html">进去打一场 →</a>
+          <a class="btn" href="zelda/index.html">先翻翻绘本</a>
+        </div>
+      </div>
+    </article>
+
+
+    <!-- ============ 镀金时代 ============ -->
+    <article class="game" data-tags="桌游 回合制 经济策略">
+      <a class="cover" href="gilded-age/index.html" aria-label="进入 镀金时代">
+        <img src="assets/gilded-cover.jpg" alt="镀金时代 游戏盘面" loading="lazy" width="900" height="563">
+        <span class="badge badge--live">可玩</span>
+        <span class="cover-hint">▶ 开局</span>
+      </a>
+      <div class="body">
+        <div class="head">
+          <h2>镀金时代 <span class="sub">工业大亨</span></h2>
+          <p class="latin">The Gilded Age · 1900&ndash;1950</p>
+        </div>
+        <p class="desc">
+          一张报纸质感的桌子，2&ndash;4 位实业家从 1900 年杀到 1950 年。
+          买地建厂、抵押贷款、扛过大萧条和两次战争 &mdash;&mdash; 46 张时代事件、28 处地产，活到最后的称王。
+        </p>
+        <ul class="tags">
+          <li>桌游</li><li>回合制</li><li>经济策略</li><li>2&ndash;4 人</li><li>历史照片卡面</li>
+        </ul>
+        <div class="acts">
+          <a class="btn btn--primary" href="gilded-age/index.html">开局 →</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- ============ 空位 ============ -->
+    <article class="game game--empty" aria-hidden="true">
+      <div class="cover cover--empty">
+        <span class="plus">＋</span>
+      </div>
+      <div class="body">
+        <div class="head">
+          <h2>下一款</h2>
+          <p class="latin">Work in Progress</p>
+        </div>
+        <p class="desc">位置先留着。想到什么做什么，做完了就摆上来。</p>
+        <ul class="tags"><li>待定</li></ul>
+      </div>
+    </article>
+
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="note">全是自己写的，没有用到任何游戏素材。玩得开心。</p>
+    <p class="tiny">game.sopher.cool</p>
+  </div>
+</footer>
+
+</body>
+</html>

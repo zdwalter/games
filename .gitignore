@@ -1,0 +1,23 @@
+# 构建产物：由 deploy.sh 组装出来，不进版本库
+deploy/
+
+# 外部来源包（镀金时代的原始压缩包等）
+_incoming/
+
+# 与本仓库无关的项目
+qcc-mcp-oauth/
+
+# 本地工具链
+.tools/
+
+# 无头浏览器临时 profile（tools/shot.mjs 截图时会生成）
+.chrome-profile*/
+
+# 系统杂物
+.DS_Store
+*.log
+*.tmp
+
+# 编辑器
+.vscode/
+.idea/

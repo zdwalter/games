@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>背景预览 · 10 张地貌</title>
+<style>
+  html, body { margin: 0; background: #d8cbb2; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    padding: 14px 16px 40px;
+    width: 1200px;
+  }
+  h1 { font-size: 17px; margin: 0 0 10px; color: #241f1a; letter-spacing: .05em; }
+  .rowhead {
+    font-size: 12px; color: #6b6155; letter-spacing: .18em;
+    margin: 6px 0 -4px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(2, 564px); gap: 14px 20px; }
+  figure { margin: 0; }
+  .frame {
+    width: 564px; height: 317.25px;
+    border: 1.5px solid #241f1a;
+    background: #f7f0de;
+    box-shadow: 2px 3px 0 rgba(36,31,26,.22);
+    overflow: hidden;
+  }
+  canvas { display: block; width: 564px; height: 317.25px; }
+  figcaption {
+    display: flex; align-items: baseline; gap: 8px;
+    margin-top: 4px; margin-bottom: 2px; font-size: 13px; color: #241f1a;
+  }
+  figcaption b { font-size: 14px; letter-spacing: .04em; }
+  figcaption i { font-style: normal; color: #7a6f60; font-size: 12px; letter-spacing: .06em; }
+  .note { margin-top: 14px; font-size: 12px; color: #6b6155; line-height: 1.7; }
+  .note code { background: #efe6d0; padding: 1px 4px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<h1>背景预览 · 10 张地貌（960×540 逻辑坐标；默认 2 列放大版，?fit=1 是 10 张一屏版）</h1>
+<div class="grid" id="grid"></div>
+<p class="note">
+  放大对照：<code>_bg.html?id=volcano</code> 单张 1:1；<code>_bg.html?id=volcano&amp;scale=1.5</code> 放大 1.5 倍；<code>_bg.html?fit=1</code> 十张一屏。<br>
+  每格内自上而下：天空底色 → 远景 → 中景 → 地面（y=452）→ 前景装饰；中央 x 100~860 打斗区留空。
+</p>
+
+<script src="js/game/ink.js"></script>
+<script src="js/game/rig.js"></script>
+<script src="js/game/backgrounds.js"></script>
+<script>
+(function () {
+  "use strict";
+  const BG = window.SKETCH.backgrounds;
+  const ORDER = ["plains", "forest", "desert", "volcano", "snow", "lake", "ruins", "lostwoods", "sky", "castle"];
+
+  // 每张背景先按 960×540 逻辑坐标画一遍到离屏 canvas（跟游戏里一样）
+  const cache = {};
+  function render(id) {
+    if (cache[id]) return cache[id];
+    const cv = document.createElement("canvas");
+    cv.width = 960;
+    cv.height = 540;
+    const c = cv.getContext("2d");
+    const t0 = performance.now();
+    try {
+      BG.paint(c, id, 20240815);
+    } catch (e) {
+      window.__BGERR = (window.__BGERR || []).concat(id + ": " + e.message);
+      console.error("[bg] " + id + " FAILED: " + e.message);
+    }
+    console.log("[bg] " + id + " " + (performance.now() - t0).toFixed(1) + "ms");
+    cache[id] = cv;
+    return cv;
+  }
+
+  const params = new URLSearchParams(location.search);
+  const only = params.get("id");
+  const scale = Number(params.get("scale") || 0);
+  const grid = document.getElementById("grid");
+
+  if (only) {
+    const k = scale || 1;
+    document.body.style.width = Math.round(960 * k + 40) + "px";
+    grid.style.gridTemplateColumns = "1fr";
+    const fig = document.createElement("figure");
+    const wrap = document.createElement("div");
+    wrap.className = "frame";
+    wrap.style.width = Math.round(960 * k) + "px";
+    wrap.style.height = Math.round(540 * k) + "px";
+    const out = document.createElement("canvas");
+    out.width = 960; out.height = 540;
+    out.getContext("2d").drawImage(render(only), 0, 0);
+    out.style.width = Math.round(960 * k) + "px";
+    out.style.height = Math.round(540 * k) + "px";
+    wrap.appendChild(out);
+    const cap = document.createElement("figcaption");
+    cap.innerHTML = "<b>" + (BG.META[only] ? BG.META[only].name : only) + "</b><i>" + only + "</i>";
+    fig.appendChild(wrap); fig.appendChild(cap);
+    grid.appendChild(fig);
+    return;
+  }
+
+  // 每行一个 wrapper：行标题 + （两张背景），保证截图可以按行切
+  // fit=1 时改成 5 列小图，10 张一屏拍完（默认的 shot 命令就是这么用的）
+  const fit = params.get("fit");
+  const COLS = fit ? 5 : 2;
+  const CW = fit ? 270 : 564;
+  for (let r = 0; r < 10 / COLS; r++) {
+    const wrap = document.createElement("div");
+    wrap.style.gridColumn = "1 / span " + COLS;
+    const head = document.createElement("div");
+    head.className = "rowhead";
+    head.textContent = "ROW " + (r + 1) + " · " + ORDER.slice(r * COLS, r * COLS + COLS).join(" / ");
+    wrap.appendChild(head);
+    const inner = document.createElement("div");
+    inner.className = "grid";
+    inner.style.gridTemplateColumns = "repeat(" + COLS + ", " + CW + "px)";
+    inner.style.gap = fit ? "10px 8px" : "14px 20px";
+    ORDER.slice(r * COLS, r * COLS + COLS).forEach(function (id) {
+      const fig = document.createElement("figure");
+      const box = document.createElement("div");
+      box.className = "frame";
+      box.style.width = CW + "px";
+      box.style.height = (CW * 540 / 960).toFixed(2) + "px";
+      const out = document.createElement("canvas");
+      out.width = 960; out.height = 540;
+      out.style.width = CW + "px";
+      out.style.height = (CW * 540 / 960).toFixed(2) + "px";
+      out.getContext("2d").drawImage(render(id), 0, 0);
+      box.appendChild(out);
+      const cap = document.createElement("figcaption");
+      const m = BG.META[id] || { name: id };
+      cap.innerHTML = "<b>" + m.name + "</b><i>" + id + "</i><i>sky " + m.sky + "</i>";
+      fig.appendChild(box); fig.appendChild(cap);
+      inner.appendChild(fig);
+    });
+    wrap.appendChild(inner);
+    grid.appendChild(wrap);
+  }
+  grid.style.gridTemplateColumns = "1fr";
+  if (fit) document.body.style.width = "1420px";
+
+  // 自检：地面行是否有东西 / 打斗区是否干净 / 是否有越界
+  window.__BGQA = function () {
+    return ORDER.map(function (id) {
+      const cv = render(id);
+      const c = cv.getContext("2d");
+      const row = c.getImageData(0, 451, 960, 1).data;
+      let nonPaper = 0;
+      for (let i = 0; i < 960; i++) {
+        const r = row[i * 4], g = row[i * 4 + 1], b = row[i * 4 + 2];
+        if (!(r > 240 && g > 235 && b > 215)) nonPaper++;
+      }
+      const mid = c.getImageData(150, 300, 660, 140).data;
+      const n = mid.length / 4;
+      let sr = 0, sg = 0, sb = 0;
+      for (let i = 0; i < mid.length; i += 4) { sr += mid[i]; sg += mid[i + 1]; sb += mid[i + 2]; }
+      sr /= n; sg /= n; sb /= n;
+      let v = 0;
+      for (let i = 0; i < mid.length; i += 4) {
+        v += Math.pow(mid[i] - sr, 2) + Math.pow(mid[i + 1] - sg, 2) + Math.pow(mid[i + 2] - sb, 2);
+      }
+      v = Math.sqrt(v / n / 3);
+      // 边缘两列像素是否被画到（近似判断越界）
+      const L = c.getImageData(0, 0, 1, 540).data;
+      const R = c.getImageData(959, 0, 1, 540).data;
+      const edgeInk = function (d) {
+        let k = 0;
+        for (let i = 0; i < 540; i++) {
+          const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+          if (r < 120 && g < 120 && b < 120) k++;
+        }
+        return k;
+      };
+      return { id: id, groundRowInk: nonPaper, midStd: Math.round(v), edgeDarkL: edgeInk(L), edgeDarkR: edgeInk(R) };
+    });
+  };
+})();
+</script>
+</body>
+</html>

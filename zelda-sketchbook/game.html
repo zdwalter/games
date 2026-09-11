@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>纸上对决 · 海拉鲁手绘本</title>
+<meta name="description" content="用手绘本里的角色和道具打的横版 2D 格斗小游戏。">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 28 25H4Z' fill='%23d9a441' stroke='%232a2521' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body class="game">
+
+<header class="game-top">
+  <div>
+    <h1>纸上对决</h1>
+    <div class="sub">Hyrule Sketchbook · Paper Duel</div>
+  </div>
+  <div class="top-btns">
+    <button class="btn" id="aiBtn" type="button" aria-pressed="false">🤖 让 AI 打</button>
+    <button class="btn btn--mini" id="aiLevel" type="button" title="切换 AI 水平">普通</button>
+    <button class="btn" id="mute" type="button" aria-pressed="false">🔊 声音开</button>
+    <a class="back" href="index.html">← 回到手绘本</a>
+  </div>
+</header>
+
+<div class="stage-wrap">
+  <canvas id="stage" width="960" height="540"></canvas>
+
+  <div class="overlay" id="overlay">
+    <h2 id="ovTitle">纸上对决</h2>
+    <p id="ovSub">海拉鲁手绘本 · 附录</p>
+    <div class="ov-stats" id="ovStats"></div>
+    <div class="level-grid" id="levelGrid"></div>
+    <div class="ov-btns">
+      <button class="btn" id="ovBtn" type="button">开始</button>
+      <button class="btn" id="ovBtn2" type="button" style="display:none">回到手绘本</button>
+    </div>
+  </div>
+
+  <div class="hint" id="hint">
+    <span><kbd>A</kbd><kbd>D</kbd> 移动</span>
+    <span><kbd>W</kbd> 跳</span>
+    <span><kbd>J</kbd> 挥剑</span>
+    <span><kbd>L</kbd> 举盾</span>
+    <span><kbd>K</kbd> 用道具</span>
+    <span><kbd>P</kbd> 暂停</span>
+    <span><kbd>I</kbd> 让 AI 打</span>
+  </div>
+
+  <div class="touch">
+    <div class="pad">
+      <button type="button" data-key="left" aria-label="左">←</button>
+      <button type="button" data-key="right" aria-label="右">→</button>
+    </div>
+    <div class="pad">
+      <button type="button" data-key="block" aria-label="举盾">盾</button>
+      <button type="button" data-key="use" aria-label="道具">具</button>
+      <button type="button" data-key="attack" aria-label="攻击">剑</button>
+      <button type="button" data-key="jump" aria-label="跳">跳</button>
+    </div>
+  </div>
+</div>
+
+<footer class="game-foot">
+  <p class="note">五波怪物，全部素材都是这个手绘本里的角色与道具 —— 线条是现画的，不是贴图。</p>
+  <p>同人练习作品，与任天堂无关。</p>
+</footer>
+
+<script src="js/game/ink.js"></script>
+<script src="js/game/rig.js"></script>
+<script src="js/game/link.js"></script>
+<script src="js/game/monsters.js"></script>
+<script src="js/game/bosses.js"></script>
+<script src="js/game/backgrounds.js"></script>
+<script src="js/game/audio.js"></script>
+<script src="js/game/items.js"></script>
+<script src="js/game/entities.js"></script>
+<script src="js/game/boss.js"></script>
+<script src="js/game/levels.js"></script>
+<script src="js/game/world.js"></script>
+<script src="js/game/hud.js"></script>
+<script src="js/game/ai.js"></script>
+<script src="js/game/main.js"></script>
+</body>
+</html>

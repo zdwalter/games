@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>镀金时代 · 1900–1950 工业大亨</title>
+<style>
+/* ================================================================
+   镀金时代 · 报纸 / 纸质 主题（参考：镀金时代V37 UI 效果）
+   ================================================================ */
+:root{
+  --bg-dark:#1a1a1d; --paper:#f0e6d2; --paper2:#e8ded1; --paper3:#d7ccc8; --paper4:#fff8e1;
+  --ink:#221e1d; --brown:#3e2723; --brown2:#5d4037; --gold:#8d7b68; --red:#8b0000; --green:#2f4f2f;
+  --line:#b8a99a;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:'Times New Roman','Songti SC','SimSun',serif;
+  background-color:var(--bg-dark);
+  background-image:repeating-linear-gradient(45deg,#222 25%,transparent 25%,transparent 75%,#222 75%,#222);
+  background-size:20px 20px;
+  color:var(--ink); overflow:hidden; user-select:none;
+  display:flex; flex-direction:column;
+}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#cfc5bb}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+
+/* ---------------- 顶部标题栏 ---------------- */
+header{
+  flex:none; display:flex; align-items:center; gap:14px; padding:8px 18px;
+  background:linear-gradient(180deg,#2c2c30,#1d1d21); border-bottom:3px solid var(--brown);
+  box-shadow:0 3px 14px rgba(0,0,0,.6);
+}
+.seal{
+  width:40px;height:40px;border-radius:50%;flex:none;
+  border:3px double var(--paper); display:flex;align-items:center;justify-content:center;
+  background:#111; color:var(--paper); font-size:16px; font-weight:900;
+  font-family:'Times New Roman',serif;
+}
+h1{
+  font-family:'Times New Roman',serif; color:var(--paper);
+  font-size:21px; letter-spacing:6px; font-weight:900; line-height:1;
+  text-shadow:0 0 12px #000, 1px 1px 0 #000;
+}
+.sub{color:var(--gold); font-size:10.5px; letter-spacing:4px; margin-top:3px; text-transform:uppercase;}
+.headBtns{margin-left:auto; display:flex; gap:8px; flex:none;}
+
+/* ---------------- 按钮（纸质立体） ---------------- */
+.btn{
+  padding:7px 15px; border:2px solid var(--brown); background:var(--paper3); color:var(--brown);
+  font-weight:900; cursor:pointer; font-family:'Songti SC',serif; font-size:13px;
+  box-shadow:2px 2px 0 var(--brown2); letter-spacing:1px;
+  transition:background .12s, transform .06s;
+}
+.btn:hover:not(:disabled){background:var(--gold); color:#fff;}
+.btn:active:not(:disabled){box-shadow:none; transform:translate(2px,2px);}
+.btn:disabled{background:#8d8d8d; border-color:#555; color:#666; box-shadow:none; cursor:not-allowed;}
+.btn-gold{background:var(--paper4); color:var(--brown); border-width:3px;}
+.btn-gold:hover:not(:disabled){background:#fff;}
+.btn-silver{background:var(--paper3);}
+.btn-ghost{background:transparent; color:var(--brown2); border-color:var(--gold); box-shadow:none;}
+.btn-red{background:var(--red); color:#fff; border-color:#fff; box-shadow:2px 2px 0 #4a0000;}
+.btn.big{font-size:16px; padding:11px 30px;}
+.btn.mini{font-size:11px; padding:3px 8px; box-shadow:1px 1px 0 var(--brown2); border-width:1.5px;}
+
+/* ---------------- 主舞台 ---------------- */
+.mainRow{flex:1; display:flex; justify-content:center; align-items:center; padding:10px; min-height:0; overflow:hidden;}
+#boardWrap{
+  position:relative; padding:0;
+  width:min(95vh, 1180px, calc(100vw - 24px));
+}
+#board{
+  display:grid; grid-template-columns:repeat(11,1fr); grid-template-rows:repeat(11,1fr);
+  width:100%; aspect-ratio:1/1;   /* 旧版 Safari 无 aspect-ratio 时由 JS 显式设高（见 game.js 的 syncBoardSize） */
+  background:#2b2b2b; padding:0; gap:0;
+  border:14px solid #1a0f0a; border-radius:6px;
+  box-shadow:0 0 60px #000, inset 0 0 24px rgba(0,0,0,.6);
+}
+
+/* ---------------- 地块（米色纸卡） ---------------- */
+.tile{
+  position:relative; overflow:hidden; background:var(--paper2);
+  border:1px solid #5c4b45; display:flex; flex-direction:column;
+  box-shadow:inset 0 0 10px rgba(0,0,0,.05); color:var(--ink);
+  transition:filter .15s, outline .15s; cursor:pointer;
+}
+.tile:hover{filter:brightness(1.06); outline:2px solid var(--brown); outline-offset:-2px; z-index:6;}
+.bandTop{flex:none; height:16px; width:100%; border-bottom:1px solid #555;}
+.tlName{
+  flex:1; display:flex; align-items:center; justify-content:center; text-align:center;
+  font-family:'Songti SC','SimSun',serif; font-weight:900; font-size:min(1.05vw, 10px);
+  line-height:1.15; padding:0 2px; color:#221e1d;
+}
+.tlMeta{
+  flex:none; font-family:'Courier New',monospace; font-weight:bold;
+  font-size:min(.92vw,8.6px); color:#6d4c41; text-align:center; padding-bottom:1px;
+}
+.tlBig{font-size:min(2.4vw,20px); font-weight:900; line-height:1.1; font-family:'Times New Roman',serif;}
+.bigGo{color:#2e7d32;}
+.bigGold{color:#b8860b;}
+.bigSkull{color:#5d4037;}
+.pips{color:#d84315; font-size:9px; margin-left:2px; letter-spacing:-1px;}
+.bandChip{width:10px;height:10px;display:inline-block;border:1px solid #6b5b52;flex:none;}
+
+/* 色组配色（棋盘顶部色带 / 面板色块共用） */
+.g-br{background:linear-gradient(180deg,#8d6e63,#5d4037);}
+.g-lg{background:linear-gradient(180deg,#8bc34a,#558b2f);}
+.g-yl{background:linear-gradient(180deg,#f0c040,#e6a422);}
+.g-rd{background:linear-gradient(180deg,#c65b4e,#8b1a1a);}
+.g-dk{background:linear-gradient(180deg,#4e342e,#263238);}
+.g-st{background:linear-gradient(180deg,#e6c84a 0 18%,#1a1a1a 18% 50%,#e6c84a 50% 68%,#1a1a1a 68% 100%);}
+.g-rr{background:linear-gradient(180deg,#607d8b,#37474f);}
+.owned-edge{position:absolute; left:0; top:0; bottom:0; width:5px; box-shadow:1px 0 4px rgba(0,0,0,.35);}
+.tile.owned{box-shadow:inset 0 0 0 2px var(--oc,transparent), inset 0 0 14px rgba(0,0,0,.16);}
+.mortMark{
+  position:absolute; top:1px; right:1px; font-size:7px; font-weight:900; color:#fff;
+  background:var(--red); padding:0 3px; z-index:5; font-family:'Songti SC',serif;
+}
+.tIdx{position:absolute; bottom:1px; left:3px; font-size:7px; color:rgba(93,64,55,.45); font-family:'Courier New';}
+
+/* 特殊地块配色 */
+.tile[data-type="go"]{background:#ccebc5;}
+.tile[data-type="visit"],.tile[data-type="gojail"]{background:#cfd8dc;}
+.tile[data-type="chance"],.tile[data-type="fate"]{background:#ffe082;}
+.tile[data-type="tax"]{background:#ffcdd2;}
+.tile[data-type="park"]{background:#dcedc8;}
+
+/* 棋子 */
+.token{
+  position:absolute; width:24px; height:24px; border-radius:50%;
+  border:2px solid #fff; box-shadow:2px 2px 5px rgba(0,0,0,.8);
+  z-index:20; display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:900; font-size:12px; font-family:'Times New Roman',serif;
+  transform:translate(-50%,-50%); pointer-events:none;
+}
+.token.jailed{
+  border-color:red;
+  background-image:repeating-linear-gradient(45deg, rgba(0,0,0,.3) 0, rgba(0,0,0,.3) 5px, transparent 5px, transparent 10px);
+}
+
+/* ---------------- 中央仪表盘（纸质） ---------------- */
+#interior{
+  position:absolute;
+  left:calc(14px + (100% - 28px)/11); top:calc(14px + (100% - 28px)/11);
+  width:calc(100% - 28px - 2*((100% - 28px)/11));
+  height:calc(100% - 28px - 2*((100% - 28px)/11));
+  background-image:radial-gradient(#e7dcd8, var(--paper3));
+  border:3px double var(--brown2);
+  display:flex; flex-direction:column; padding:8px; gap:5px; overflow:hidden;
+  box-shadow:inset 0 0 30px rgba(93,64,55,.18);
+}
+.dash-header{
+  flex:none; display:flex; align-items:center; gap:10px;
+  border-bottom:2px solid var(--brown2); padding:2px 8px 5px;
+}
+.year-display{display:flex; flex-direction:column; line-height:1;}
+#yearNum{font-family:'Times New Roman',serif; font-size:clamp(18px,2.4vw,30px); font-weight:900; color:var(--brown); text-shadow:1px 1px 0 #fff;}
+.era-badge{
+  font-size:10px; color:#fff; background:var(--brown); padding:1px 7px; border-radius:2px;
+  letter-spacing:2px; margin-top:3px; text-align:center; text-transform:uppercase;
+}
+.era-badge.war{background:var(--red);} .era-badge.dep{background:#4a4a4a;}
+.dash-btns{margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;}
+
+/* 玩家账本列 */
+.ledger-container{
+  flex:1 1 30%; min-height:96px; display:grid; gap:4px; overflow:hidden;
+  grid-auto-flow:column; grid-auto-columns:1fr;
+}
+.ledger-col{
+  background:#fbfbfb; border:1px solid var(--gold); border-top:6px solid #ccc;
+  display:flex; flex-direction:column; min-width:0; position:relative;
+  box-shadow:2px 2px 5px rgba(0,0,0,.12); transition:transform .18s, box-shadow .18s;
+}
+.ledger-col.active{transform:translateY(-6px); background:#fff; box-shadow:0 10px 20px rgba(0,0,0,.28); border-color:#000; z-index:5;}
+.ledger-col.dead{opacity:.45; filter:grayscale(1);}
+.l-head{padding:4px 3px; text-align:center; border-bottom:1px dashed #aaa; background:#eee;}
+.l-name{font-weight:900; font-size:12px; margin:1px 0; font-family:'Songti SC',serif;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.l-role{font-size:9px; color:#666; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.l-cash{font-family:'Courier New',monospace; font-size:15px; font-weight:bold; color:var(--green); margin-top:2px; text-shadow:1px 1px 0 #fff;}
+.l-cash.negative{color:var(--red);}
+.l-tags{margin-top:2px; display:flex; gap:3px; justify-content:center; flex-wrap:wrap;}
+.l-tag{font-size:8.5px; color:#fff; background:var(--brown2); padding:0 4px; border-radius:2px;}
+.l-tag.jail{background:var(--red);} .l-tag.lv{background:#b8860b;}
+
+/* 狱中封禁提示 */
+.jailBanner{
+  flex:none; display:flex; align-items:center; gap:10px; padding:5px 12px;
+  background:repeating-linear-gradient(45deg,#3b3b3b 0 10px,#2f2f2f 10px 20px);
+  color:#f0e8d8; border:2px solid #111; margin-bottom:4px;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.6);
+}
+.jailBanner .jbIcon{font-size:20px; filter:grayscale(1) brightness(1.6);}
+.jailBanner .jbTxt{font-size:11px; line-height:1.4; letter-spacing:.3px;}
+.jailBanner b{color:#ffd54f;}
+.jailNotice{
+  background:#fbe9e7; border:2px dashed var(--red); color:#8b1a1a;
+  font-size:11.5px; line-height:1.5; padding:6px 10px; margin:6px 0; text-align:center;
+}
+.jailNotice b{color:var(--red);}
+.pfCard .btn.mini:disabled{opacity:.45;}
+.l-list{
+  flex:1; overflow-y:auto; padding:3px 4px; font-size:10px; font-family:'Courier New',monospace;
+  line-height:1.5em; color:#333;
+  background-image:linear-gradient(#f2f2f2 1px, transparent 1px); background-size:100% 1.5em;
+}
+.log-item{display:flex; justify-content:space-between; gap:4px; border-bottom:1px dotted #e0e0e0;}
+.log-item span:first-child{flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#555;}
+.log-item span:last-child{font-weight:bold; white-space:nowrap;}
+.log-item span.pos{color:var(--green);} .log-item span.neg{color:var(--red);}
+
+/* 控制条 */
+.controls{
+  flex:none; display:flex; align-items:center; gap:14px;
+  background:#bcaaa4; border:2px solid var(--brown2); padding:4px 12px; min-height:76px;
+  box-shadow:inset 0 0 10px rgba(0,0,0,.2);
+}
+#turn-msg{flex:1; display:flex; flex-direction:column; justify-content:center; min-width:0;}
+.t-label{font-size:9.5px; color:#4e342e; font-weight:bold; letter-spacing:2px;}
+.t-name-cn{font-size:clamp(15px,1.7vw,22px); font-weight:900; font-family:'Songti SC',serif; line-height:1.15;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:1px 1px 0 rgba(255,255,255,.5);}
+.t-name-en{font-size:10px; font-weight:bold; font-family:'Times New Roman',serif; text-transform:uppercase; letter-spacing:1px; opacity:.9;}
+.t-hint{font-size:9.5px; color:#4e342e;}
+#diceBtn{
+  flex:none; width:62px; height:62px; background:#f5f5f5; border:4px solid var(--brown);
+  cursor:pointer; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);
+  padding:9px; box-shadow:4px 4px 0 #2e1c19; transition:transform .06s, box-shadow .06s;
+}
+#diceBtn:active:not(:disabled){transform:translate(3px,3px); box-shadow:1px 1px 0 #2e1c19;}
+#diceBtn:disabled{background:#999; border-color:#555; box-shadow:none; cursor:not-allowed;}
+#diceBtn .pip{display:flex;align-items:center;justify-content:center;}
+#diceBtn .pip::before{content:"";width:8px;height:8px;border-radius:50%;background:#3e2723;opacity:0;}
+#diceBtn .pip.on::before{opacity:1;}
+#diceBtn.double{box-shadow:0 0 0 3px #d84315, 4px 4px 0 #2e1c19;}
+.ctrl-btns{display:flex; flex-direction:column; gap:4px; flex:none;}
+#diceSum{font-family:'Courier New',monospace; font-weight:900; color:#3e2723; font-size:12px; text-align:center;}
+
+/* 我的产业 / 资产面板（账簿） */
+.pfWrap{flex:1 1 48%; min-height:0; display:flex; flex-direction:column; gap:4px; margin-top:2px; overflow:hidden;}
+.pfWrap.collapsed{flex:0 0 auto;}
+.pfHead{
+  display:flex; align-items:center; gap:9px; padding:4px 9px; cursor:pointer;
+  background:#fffdf5; border:2px solid var(--brown2); border-left:8px solid var(--oc,#8d7b68);
+  box-shadow:2px 2px 0 rgba(93,64,55,.35);
+}
+.pfHead:hover{background:#fff;}
+.pfHat{font-size:18px;}
+.pfWho{flex:1; min-width:0;}
+.pfName{font-size:14px; font-weight:900; color:var(--brown); font-family:'Songti SC',serif;}
+.pfSkill{font-size:10px; color:#6b5b52; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block;}
+.pfStat{flex:none; text-align:right; border-left:1px dashed var(--line); padding-left:9px;}
+.pfStat b{font-family:'Courier New',monospace; font-size:14px; color:var(--green);}
+.pfStat .pfSub{font-size:10px; color:#6b5b52;}
+.pfToggle{
+  flex:none; font-size:11px; font-weight:900; background:var(--paper3); border:2px solid var(--brown);
+  padding:4px 9px; color:var(--brown); box-shadow:2px 2px 0 var(--brown2); white-space:nowrap;
+}
+.pfBody{flex:1; min-height:0; overflow-y:auto; background:#fffdf5; border:2px solid var(--brown2); padding:6px 8px;}
+.pfBody::-webkit-scrollbar{width:8px;}
+.pfSecTitle{
+  font-size:11px; font-weight:900; color:var(--brown); letter-spacing:2px; margin:6px 0 3px;
+  border-bottom:2px solid var(--brown2); padding-bottom:2px; display:flex; gap:8px; align-items:baseline;
+}
+.pfSecTitle .muted{font-weight:400;}
+.pfGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(228px,1fr)); gap:5px;}
+.pfCard{
+  background:#fff; border:1px solid var(--gold); border-left:6px solid var(--gold);
+  padding:4px 7px; cursor:pointer; display:flex; flex-direction:column; gap:2px;
+  box-shadow:1px 1px 3px rgba(0,0,0,.15); transition:transform .1s, box-shadow .15s;
+}
+.pfCard:hover{transform:translateY(-2px); box-shadow:2px 4px 8px rgba(0,0,0,.25); border-color:var(--brown);}
+.pfCard.mort{opacity:.62; border-style:dashed;}
+.pfCHead{display:flex; align-items:center; gap:4px; min-width:0;}
+.pfCHead b{font-size:12px; font-family:'Songti SC',serif; color:#221e1d; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.pfCity{font-size:9px; color:#7d6e66; white-space:nowrap;}
+.pfOpen{margin-left:auto; font-size:10px; opacity:.6;}
+.pfRow{display:flex; align-items:center; gap:6px;}
+.pfLvTxt{font-size:9.5px; color:#5d4037; font-weight:bold; white-space:nowrap;}
+.bar5{flex:1; height:8px; background:#ddd; border:1px solid #b8a99a; display:inline-block; min-width:40px;}
+.bar5 i{display:block; height:100%; background:linear-gradient(90deg,#b8860b,#e6b422); transition:width .25s;}
+.pfCard .bandChip{width:12px;height:12px;border-radius:1px;}
+.pfCard .pfRent b{font-size:12px;}
+.pfStats span{white-space:nowrap;}
+.pfSecTitle .muted{font-size:9.5px; font-weight:400;}
+.pfStats{display:flex; gap:8px; font-size:10px; color:#4e342e; font-family:'Courier New',monospace; flex-wrap:wrap;}
+.pfStats b{color:#221e1d;}
+.pfRent{color:var(--green); font-weight:bold;}
+.pfComboRow{display:flex; gap:3px; flex-wrap:wrap;}
+.pfCombo{font-size:8.5px; border:1px solid var(--gold); padding:0 4px; color:#6b5b52; background:#faf7ef;}
+.pfCombo.on{background:#e8f5e9; border-color:var(--green); color:var(--green); font-weight:bold;}
+.pfActs{display:flex; gap:4px; flex-wrap:wrap;}
+.emptyState{text-align:center; padding:14px; color:#6b5b52; border:2px dashed var(--line); background:#fffdf5;}
+.emptyState .esIcon{font-size:26px;}
+.emptyState b{color:var(--brown); font-size:13px;}
+
+/* 联动 / 等级 / 现金流行 */
+.cfList{display:flex; flex-direction:column; gap:2px;}
+.cfRow{
+  display:flex; align-items:center; gap:7px; padding:3px 7px; font-size:11px;
+  border-bottom:1px dotted #ddd; background:#fff;
+}
+.cfRow.ok{background:#f1f8e9;}
+.cfRow.next{background:#fff8e1; border:1px solid #e6b422;}
+.cfRow.grand{background:#fff3e0; font-weight:bold;}
+.cfIcon{flex:none;}
+.cfName{flex:1; min-width:0; color:#3e2723; display:flex; flex-direction:column; line-height:1.25;}
+.cfAmt{flex:none; text-align:right; font-family:'Courier New',monospace;}
+.pos{color:var(--green);} .neg{color:var(--red);} .gold{color:#b8860b;}
+.muted{color:#7d6e66;} .tiny{font-size:9.5px;} .small{font-size:11px;}
+
+/* 全局编年史 */
+#logBox{
+  flex:none; height:56px; overflow-y:auto; background:#fffdf5; border:2px solid var(--brown2);
+  padding:3px 8px; font-size:10.5px; font-family:'Courier New',monospace; line-height:1.5;
+}
+.logline{border-bottom:1px dotted #e3dcd2;}
+.logline.gain{color:#2e7d32;} .logline.bad{color:var(--red);}
+.logline.warn{color:#8d6e63;} .logline.sys{color:var(--brown); font-weight:bold;}
+
+/* ---------------- 弹窗：报纸（THE CHRONICLE） ---------------- */
+.overlay{
+  position:fixed; inset:0; top:0; right:0; bottom:0; left:0; background:rgba(0,0,0,.72);
+  display:none; justify-content:center; align-items:flex-end; z-index:100; padding:0;
+}
+.overlay.show{display:flex;}
+.overlay.center{align-items:center;}
+.paper-modal{
+  background:var(--paper4); width:min(760px,94vw); max-height:86vh;
+  border:4px solid var(--brown); box-shadow:0 -10px 50px rgba(0,0,0,.7);
+  padding:14px 22px 16px; overflow:hidden; display:flex; flex-direction:column;
+  position:relative; animation:paperUp .28s cubic-bezier(.2,.9,.3,1.1);
+}
+@keyframes paperUp{from{transform:translateY(40px); opacity:0;} to{transform:none; opacity:1;}}
+.paper-modal::before{
+  content:"THE CHRONICLE"; display:block; font-family:'Times New Roman',serif; font-weight:900;
+  font-size:clamp(14px,1.6vw,20px); border-bottom:3px double var(--brown2); margin-bottom:8px;
+  color:var(--brown2); letter-spacing:3px; text-align:center;
+}
+.mhead{
+  font-family:'Songti SC',serif; font-weight:900; font-size:clamp(15px,1.7vw,21px);
+  color:#111; text-align:center; margin-bottom:6px;
+}
+.mbody{font-size:13px; color:#333; overflow-y:auto; flex:1; padding-right:2px;}
+.mfoot{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; padding-top:10px; flex-wrap:wrap;}
+.pmeta{font-size:12px; color:#5d5d5d; text-align:center; margin:4px 0;}
+.pmid{text-align:center; font-size:15px; margin:8px 0;}
+.pdesc{font-size:12px; color:#4e342e; text-align:center; margin:6px 0; font-style:italic;}
+.pcols{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px;}
+.pcols div{background:#fff; border:1px solid var(--line); padding:5px 11px; font-size:12px; font-family:'Courier New',monospace;}
+.pcols b{color:#221e1d;}
+.propBig{text-align:center; padding:10px; border:2px solid var(--brown2); background:#fff; font-size:17px; letter-spacing:3px;}
+.propBig b{font-family:'Songti SC',serif;}
+.group-chip{border-color:var(--gold);}
+.priceTag{
+  text-align:center; font-family:'Courier New',monospace; font-weight:900;
+  font-size:clamp(22px,3vw,34px); color:var(--brown);
+  border-top:2px solid var(--brown2); border-bottom:2px solid var(--brown2); padding:4px 0; margin:8px 0;
+}
+.cardArt{border:2px solid var(--brown2); background:#fff; padding:12px; text-align:center; margin:4px 0;}
+
+/* ---- 事件卡：历史照片淡背景（1900–1950 公共领域影像） ----
+   照片出现两处：① 整张报纸底层（淡）② 事件卡面本身（更明显） */
+.paper-modal.has-photo{overflow:hidden;}
+.paper-modal .photo-bg{
+  position:absolute; inset:0; top:0; right:0; bottom:0; left:0; z-index:0; pointer-events:none;
+  background-size:cover; background-position:center;
+  opacity:.34; filter:sepia(.4) contrast(1.03) saturate(.8);
+}
+/* 极淡的一层报纸底色，只用于压住边缘、保证报头可读 */
+.paper-modal.has-photo::after{
+  content:""; position:absolute; inset:0; top:0; right:0; bottom:0; left:0; z-index:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,248,225,.40), rgba(255,248,225,.56));
+}
+.paper-modal.has-photo > *:not(.photo-bg){position:relative; z-index:1;}
+.paper-modal.has-photo::before{position:relative; z-index:1;}
+
+/* 卡面：直接以该事件的历史照片为背景（低透明度水印感） */
+.paper-modal.has-photo .cardArt{
+  background-image:
+    linear-gradient(180deg, rgba(255,251,240,.66), rgba(255,249,236,.80)),
+    var(--photo);
+  background-size:cover, cover;
+  background-position:center, center;
+  background-repeat:no-repeat;
+  padding:16px 12px;
+  box-shadow:inset 0 0 0 1px rgba(93,64,55,.18);
+}
+/* 机遇：暖金调；命运：冷灰调（更沉、更锐） */
+.paper-modal.has-photo.tone-fat .photo-bg{
+  filter:grayscale(.75) contrast(1.12) brightness(.96); opacity:.40;
+}
+.paper-modal.has-photo.tone-fat::after{
+  background:linear-gradient(180deg, rgba(240,234,220,.40), rgba(234,228,214,.58));
+}
+.paper-modal.has-photo.tone-fat .cardArt{
+  background-image:
+    linear-gradient(180deg, rgba(248,245,236,.66), rgba(243,239,230,.80)),
+    var(--photo);
+}
+/* 工厂 · 产业：暖褐调，名称牌同样带照片（对应事件卡的卡面） */
+.paper-modal.has-photo.tone-prop .photo-bg{
+  filter:sepia(.42) contrast(1.04) saturate(.82); opacity:.34;
+}
+.paper-modal.has-photo.tone-prop::after{
+  background:linear-gradient(180deg, rgba(252,246,232,.42), rgba(250,244,230,.58));
+}
+.paper-modal.has-photo.tone-prop .propBig{
+  background-image:
+    linear-gradient(180deg, rgba(255,251,240,.58), rgba(255,249,236,.74)),
+    var(--photo);
+  background-size:cover, cover;
+  background-position:center, center;
+  background-repeat:no-repeat;
+  box-shadow:inset 0 0 0 1px rgba(93,64,55,.20);
+}
+.paper-modal.has-photo.tone-prop .priceTag{
+  background:rgba(255,248,225,.55);
+}
+.photo-note{
+  font-size:9.5px; color:#7d6e66; margin-top:7px; letter-spacing:.5px;
+  font-family:'Courier New',monospace; border-top:1px dotted #c9bdae; padding-top:5px;
+}
+.cardArt .cardBig{font-size:30px; line-height:1;}
+.cardArt .cname{font-size:17px; font-weight:900; color:#111; font-family:'Songti SC',serif; margin-top:4px;}
+.cardArt .cdesc{font-size:12px; color:#4e342e; font-style:italic; margin-top:5px;}
+.cardArt .camt{font-size:24px; font-weight:900; font-family:'Courier New',monospace; margin-top:8px;}
+.camt.gain{color:var(--green);} .camt.bad{color:var(--red);} .camt.ok{color:var(--green);}
+.cyear{font-family:'Courier New',monospace;}
+.cmemo{font-size:11px; color:#6b5b52; margin-top:5px; text-align:center;}
+.cmemo.hit{color:var(--green); font-weight:bold;}
+.cmemo.miss{color:#a85d00; font-weight:bold;}
+.impact-list{background:#fff; border:1px solid var(--line); margin:6px 0; padding:6px 10px; font-family:'Courier New',monospace; font-size:12px;}
+.impact-item{display:flex; justify-content:space-between; border-bottom:1px dotted #ccc; padding:3px 0;}
+.rankList{display:flex; flex-direction:column; gap:4px; margin-top:8px;}
+.rankRow{display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--line); padding:5px 9px; font-size:13px;}
+.rankPos{width:26px; text-align:center;}
+.rankRow .t-gold{margin-left:auto; font-family:'Courier New',monospace; font-weight:bold; color:var(--brown);}
+.t-gold{color:#b8860b;} .t-silver{color:#6b5b52;}
+.winnerArt{text-align:center; padding:8px 0;}
+.kv{display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px dotted #ccc; padding:3px 0; font-size:12.5px;}
+.kv b{display:inline-flex; align-items:center; gap:6px;}
+.modal .kv .bar5{max-width:110px;}
+
+/* ---------------- 开场：翻牌 + 定序 ---------------- */
+#setupModal .paper-modal{width:min(1000px,96vw); text-align:center;}
+.bigTitle{font-family:'Times New Roman',serif; font-size:clamp(20px,2.6vw,32px); font-weight:900;
+  letter-spacing:6px; color:var(--brown); text-transform:uppercase;}
+.bigSub{font-size:11px; letter-spacing:5px; color:var(--gold); margin:6px 0 12px;}
+.stepper{display:flex; align-items:center; justify-content:center; gap:12px; margin:8px 0 10px;}
+.stepper .cnt{font-family:'Times New Roman',serif; font-size:26px; font-weight:900; color:var(--brown); width:40px;}
+.stepBtn{width:34px;height:34px;padding:0;font-size:17px;}
+.setupRow{display:flex; align-items:center; gap:10px; margin-bottom:6px; background:#fff; border:1px solid var(--line); padding:4px 10px;}
+.nameInput{flex:1; border:none; border-bottom:1px dashed var(--line); background:transparent;
+  font-family:'Songti SC',serif; font-size:14px; padding:5px 2px; color:#221e1d;}
+.nameInput:focus{outline:none; border-bottom-color:var(--brown);}
+.plDot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);}
+.cardRow{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; perspective:1200px; margin:8px 0;}
+.role-card{width:150px; height:212px; position:relative; cursor:pointer; transform-style:preserve-3d; transition:transform .6s;}
+.role-card.flipped{transform:rotateY(180deg);}
+.card-face{
+  position:absolute; inset:0; top:0; right:0; bottom:0; left:0; backface-visibility:hidden; border-radius:3px;
+  -webkit-backface-visibility:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.45); border:4px double var(--gold); padding:8px;
+}
+.card-front{background:#111; color:var(--gold); font-size:2.4rem;}
+.card-back{background:var(--paper); transform:rotateY(180deg); text-align:center; justify-content:space-between;}
+.c-role{font-size:9px; text-transform:uppercase; letter-spacing:2px; color:#555; border-bottom:2px solid #000; width:100%; padding-bottom:3px;}
+.c-name{font-size:16px; font-weight:900; font-family:'Songti SC',serif; line-height:1.2;}
+.c-monologue{font-size:9.5px; font-style:italic; color:#444; line-height:1.35; flex:1; display:flex; align-items:center;}
+.c-cash{font-family:'Courier New',monospace; font-size:14px; font-weight:900; color:var(--green); border-top:1px solid #000; width:100%; padding-top:4px;}
+.orderDisplay{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:10px 0;}
+.order-slot{display:flex; flex-direction:column; align-items:center; gap:4px;}
+.order-dice{width:46px;height:46px;border:2px solid var(--gold); background:#000; color:var(--gold);
+  display:flex;align-items:center;justify-content:center;font-size:20px;font-family:'Courier New',monospace;}
+.note{font-size:11px; color:#6b5b52; margin-top:8px; line-height:1.7;}
+
+/* 规则手册 */
+.rulesBody{text-align:left;}
+.rulesBody h4{font-family:'Songti SC',serif; font-size:13.5px; color:var(--brown); margin:12px 0 4px;
+  border-bottom:2px solid var(--brown2); padding-bottom:3px; letter-spacing:1px;}
+.rulesBody ul{margin:4px 0 4px 20px;}
+.rulesBody li{font-size:12px; color:#3e2723; margin:3px 0; line-height:1.65;}
+.rulesBody .hl{color:var(--red); font-weight:bold;} .rulesBody .hl2{color:var(--green); font-weight:bold;}
+
+/* 浮动数字 */
+.float-txt{
+  position:fixed; font-weight:900; font-size:2rem; pointer-events:none; z-index:400;
+  animation:floatUp 2.2s forwards; text-shadow:2px 2px 0 #fff, -1px -1px 0 #fff;
+  font-family:'Times New Roman',serif;
+}
+@keyframes floatUp{0%{transform:translateY(0) scale(1); opacity:1;} 100%{transform:translateY(-110px) scale(1.25); opacity:0;}}
+
+/* toast */
+#toast{
+  position:fixed; top:56px; left:50%; transform:translate(-50%,-160px);
+  background:var(--paper4); border:3px solid var(--brown); color:var(--brown);
+  padding:9px 22px; font-weight:900; z-index:300; text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.5); transition:transform .35s cubic-bezier(.2,.9,.3,1.2);
+  pointer-events:none; max-width:80vw; font-family:'Songti SC',serif;
+}
+#toast.show{transform:translate(-50%,0);}
+#toast b{letter-spacing:2px; font-size:15px;}
+#toast div{font-size:11px; color:#6b5b52; margin-top:3px; font-family:'Times New Roman',serif;}
+
+/* 小屏 */
+@media (max-width:1180px){ .ledger-container{grid-auto-columns:minmax(0,1fr);} }
+@media (max-width:900px){
+  .controls{min-height:64px; gap:8px;}
+  #diceBtn{width:52px;height:52px;padding:7px;}
+  .pfStat{display:none;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="seal">⚙</div>
+  <div>
+    <h1>镀 金 时 代</h1>
+    <div class="sub">The Gilded Age · 1900–1950</div>
+  </div>
+  <div class="headBtns">
+    <button class="btn" onclick="showRules()">📖 时代手册</button>
+    <button class="btn" onclick="askRestart()">↻ 重新开局</button>
+  </div>
+</header>
+
+<div class="mainRow">
+  <div id="boardWrap">
+    <div id="board"></div>
+    <div id="interior"></div>
+  </div>
+</div>
+
+<!-- 开场：设置 → 翻牌 → 定序 -->
+<div class="overlay center show" id="setupModal">
+  <div class="paper-modal">
+    <div class="bigTitle">The Gilded Age</div>
+    <div class="bigSub">1900–1950 · 工业大亨 · 黑色时代</div>
+
+    <div id="phaseSetup">
+      <div class="stepper">
+        <button class="btn stepBtn" onclick="decP()">−</button>
+        <span class="cnt" id="cnt">2</span>
+        <button class="btn stepBtn" onclick="incP()">＋</button>
+        <span class="muted tiny">2–6 位实业家 · 热座轮流</span>
+      </div>
+      <div class="mbody" id="setupBody" style="max-width:420px;margin:0 auto;"></div>
+      <div class="mfoot">
+        <button class="btn btn-gold big" onclick="toRevealPhase()">🎴 翻开命运之牌</button>
+      </div>
+      <div class="note">每人随机抽得一张<b>时代角色卡</b>（被动技能），初始资金 <b style="color:var(--green)">$7,000</b>。<br>
+        大萧条 · 战争 · 46 张时代事件 · 28 处地产 · 活到最后者称王</div>
+    </div>
+
+    <div id="phaseReveal" style="display:none">
+      <div class="mhead" style="margin-bottom:2px;">点击卡牌，翻开你的时代角色</div>
+      <div class="cardRow" id="cardReveal"></div>
+      <div class="mfoot" id="revealFoot"><span class="muted">尚未全部翻开…</span></div>
+    </div>
+
+    <div id="phaseOrder" style="display:none">
+      <div class="mhead" style="margin-bottom:2px;">掷骰定序 · 谁先踏入 1900 年</div>
+      <div class="orderDisplay" id="orderArea"></div>
+      <div class="mfoot" id="orderFoot">
+        <button class="btn big" onclick="runOrderRoll()">🎲 掷骰定序</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 规则手册 -->
+<div class="overlay center" id="rulesModal">
+  <div class="paper-modal">
+    <div class="mhead">时 代 手 册</div>
+    <div class="mbody rulesBody">
+      <h4>⚡ 快速规则</h4>
+      <ul>
+        <li>起始每人 <b class="hl2">$7,000</b>，随机抽一张时代角色卡。掷双骰移动，经过/停驻 <b>GO</b> 得 $300。</li>
+        <li>停在无主地产出现「资产拍卖」：按<b>挂牌价收购</b>或放弃（放弃则银行收回，之后仍可被他人购入）。停在他人的地产须按等级付租金。</li>
+        <li><b>扩建</b>：自己回合可对名下地产投资扩建（每回合限 1 次），地产为 <b>0–5 级</b>，每级费用 = 购买价 50%，租金 ×(等级+1)，满级 ×6。</li>
+        <li><b>同色全套升满 5 级</b>：租金再 ×2。持有 福特+通用汽车+波音 →「航空工业巨头」，每轮 +$300。</li>
+        <li><b>点击棋盘中央资产面板</b>可展开「地产清单 / 联动 / 等级 / 现金流」；点击任意地产卡片弹出详情，可 <b>升级 / 抵押 / 赎回 / 出售</b>（出售给银行得购买价 70%）。</li>
+        <li><b>机遇</b>（★）/ <b>命运</b>（☠）各 3 格，各有 23 张时代卡；<span class="hl2">部分机遇带产业条件</span>（如二战军需合同需军工）：拥有对应产业→全额，否则减半。</li>
+        <li>角格：10 探访监狱（无事）· 20 免费停车 · 30 <b>入狱</b>。</li>
+        <li><b>⛓ 服刑 3 回合</b>：入狱后须坐满 <b>3 个自己的回合</b>。<b>服刑期间不能进行任何操作</b>——
+          不能掷骰子、不能扩建 / 抵押 / 赎回 / 出售地产，也不能收取帝国大厦观光费。
+          服刑回合没有可做的事，点 <b>「▶ 继续服刑（跳过本回合）」</b> 结束该回合；坐满 3 回合即<b>自动刑满释放</b>。</li>
+        <li><b>🔓 保释</b>：服刑期间唯一的例外操作 —— 缴 <b>$150 保释金</b>可随时提前出狱，出狱后立刻正常掷骰行动。</li>
+        <li>名义产业在服刑期间照常产生每轮自动收益，他人停驻你的地块仍需向你付租（这些不算"操作"）。</li>
+        <li><b>破产</b>：现金不足时可抵押地产（购价的 50%，赎回加 10%）；仍不足则破产，资产移交债主（欠银行则没收）。</li>
+      </ul>
+      <h4>📉 史诗事件</h4>
+      <ul>
+        <li><b>1929 大萧条</b>：第 10 轮强制触发——全体现金 −30%；<span class="hl">租金减半</span>直至有人抽到「罗斯福新政」；银行停贷 2 轮。</li>
+        <li><b>美国参战（1941）</b>：任意玩家累计掷出双数 5 次触发——全体缴纳 $1,000 战争税（马歇尔减半、AT&amp;T 减免可叠加）；军需类机遇收益翻倍。</li>
+      </ul>
+      <h4>👑 玩家等级 ⭐1-5</h4>
+      <ul>
+        <li><b>1 学徒工</b> → <b>2 工头</b>（2 处地产，每轮 +$60）→ <b>3 工厂主</b>（4 处且资产 $7,000+，升级 9 折）→ <b>4 工业巨头</b>（6 处且 1 处满级，每轮 +$150）→ <b>5 大亨</b>（8 处且 3 处满级且触发联动：全部租金 +20%，命运事件豁免 1 次/局）。</li>
+      </ul>
+      <h4>🔗 产业联动（同持每轮收入）</h4>
+      <ul>
+        <li>汽车 +$100 · 电气 +$100 · 钢铁 +$120 · 航空 +$140 · 石化 +$110 · 大众消费 +$100 · 横贯铁路 +$150。持有标准石油：全部升级费再 −10%。</li>
+      </ul>
+      <h4>🏗 特殊地产</h4>
+      <ul>
+        <li>AT&amp;T：事件罚款与战争税 −20% · 纽约中央铁路：旗下铁路租金 ×2 · 铁路公司：租金 $150/$300/$600（按条数）</li>
+        <li>TVA：工业地产 +10% · 胡佛水坝：全部地产 +15% · 洛克菲勒中心：每轮 +$150 · 帝国大厦：每轮可收 $100 观光费</li>
+        <li>联合牲畜交易所：升级费 = 购价 50%/级，租金 ×2~×6（同普通地产）</li>
+      </ul>
+      <h4>🎯 胜利条件</h4>
+      <ul><li>其余玩家全部破产，最后一人即为 <b class="hl2">时代大亨</b>；结算时按总资产排名。</li></ul>
+      <h4>📐 设计裁定</h4>
+      <ul>
+        <li>原规格地产 21 处 + 事件/税/角格 14 格 = 35 格；为还原 40 格完整环，补充 7 处真实产业（亨氏、斯威夫特、通用汽车、格鲁曼 + 三条铁路）并统一经济刻度：地产 $900–$3,500、基础租金 $150–$300。</li>
+      </ul>
+    </div>
+    <div class="mfoot"><button class="btn btn-gold" onclick="closeRules()">收起手册</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="modalRoot"></div>
+<div id="toast"></div>
+<div id="floatLayer"></div>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

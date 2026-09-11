@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Boss 姿势总览 · _boss.html</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #f7f0de; color: #241f1a;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif; }
+  body { padding: 10px 14px 60px; }
+  h1 { font-size: 20px; margin: 4px 0 2px; }
+  h2 { font-size: 15px; margin: 16px 0 4px; padding: 4px 8px; border-left: 5px solid #8a5f3f;
+       background: rgba(138,95,63,.09); }
+  .sub { font-size: 12px; color: #574e45; margin-bottom: 8px; }
+  pre { font-size: 12px; line-height: 1.5; background: #fffdf6; border: 1px solid #c9bfa6;
+        border-radius: 6px; padding: 8px 10px; margin: 6px 0; white-space: pre-wrap; }
+  .ok { color: #2f6b3a; } .bad { color: #a8321f; font-weight: 700; }
+  .strip { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px;
+           border: 1px dashed #b9ac90; border-radius: 8px; padding: 6px; background: #fffdf6; }
+  .card { border: 1px solid #c9bfa6; border-radius: 8px; background: #fffdf6; padding: 6px 8px 10px; margin-bottom: 10px; }
+  .cardhead { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .cardhead em { font-style: normal; color: #7a6a55; font-weight: 400; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 3px; }
+  .cell { display: flex; flex-direction: column; align-items: center; }
+  .cell .cv { position: relative; border: 1px solid rgba(36,31,26,.16); background:
+      repeating-linear-gradient(45deg,#fbf6e8 0 6px,#f6efdd 6px 12px); }
+  .cell b { font-size: 10px; font-weight: 500; color: #574e45; margin-top: 2px; }
+  .cell i { font-size: 9px; font-style: normal; color: #9b8fa0; }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 5px; border-radius: 4px;
+         background: #ded2b6; color: #3a322a; margin-right: 4px; }
+  .tag.sig { background: #d9a441; }
+  .tag.p2 { background: #b4503f; color: #fff; }
+</style>
+</head>
+<body>
+<h1>Boss 姿势总览 <span class="sub">（10 只关卡 Boss · 程序化骨骼 · 原点在脚底中心 · 朝 +x）</span></h1>
+<div id="hud"></div>
+<div id="out"></div>
+
+<script src="js/game/ink.js"></script>
+<script src="js/game/rig.js"></script>
+<script src="js/game/monsters.js"></script>
+<script src="js/game/bosses.js"></script>
+<script>
+(function () {
+  "use strict";
+  const B = window.SKETCH.bosses, M = window.SKETCH.monsters;
+  const KINDS = ["slash","slam","charge","spread","aimed","rain","summon","burrow","laser","blink"];
+  // 预渲染（同步跑完，保证 load 事件之后位图已经就绪）
+  const t0 = performance.now();
+  M.build();
+  B.build();
+  const buildMs = Math.round(performance.now() - t0);
+  const SEC = ["windup","active","recover","cooldown"];
+  const ORDER = ["bokoblinKing","lynel","molduga","magmaOctorok","frostKeese",
+                 "lakeSerpent","stoneTalus","stalfosKing","guardian","ganon"];
+
+  /* ---------------- 自检 ---------------- */
+  function selfCheck() {
+    const errs = [], warns = [], rows = [];
+    for (const id of ORDER) {
+      const d = B.DEFS[id];
+      if (!d) { errs.push(id + ": DEFS 里没有这只 Boss"); continue; }
+      const poses = Object.keys(d.poses);
+      let animN = 0;
+      for (const a in d.anim) {
+        animN++;
+        for (const f of d.anim[a].frames) {
+          if (!(f in d.poses)) errs.push(id + ".anim." + a + " → 缺少姿势「" + f + "」");
+        }
+      }
+      let sig = 0, p2 = 0;
+      for (const mv of d.moves) {
+        if (KINDS.indexOf(mv.kind) < 0) errs.push(id + "." + mv.id + " → 非法 kind「" + mv.kind + "」");
+        for (const k of SEC) {
+          const v = mv[k];
+          if (v == null) { errs.push(id + "." + mv.id + " → 缺字段 " + k); continue; }
+          if (typeof v !== "number" || !isFinite(v)) errs.push(id + "." + mv.id + "." + k + " 不是数字");
+          else {
+            if (v > 5) errs.push(id + "." + mv.id + "." + k + " = " + v + " > 5（疑似写成毫秒）");
+            if (v <= 0) errs.push(id + "." + mv.id + "." + k + " = " + v + "（必须 > 0）");
+          }
+        }
+        if (mv.frames) for (const f of mv.frames) {
+          if (!(f in d.poses)) errs.push(id + "." + mv.id + " → frames 缺少姿势「" + f + "」");
+        }
+        if (mv.kind === "spread" && (mv.count == null || mv.speed == null || !mv.projectile))
+          errs.push(id + "." + mv.id + " → spread 缺 count/speed/projectile");
+        if (mv.kind === "summon" && !(mv.spawn && mv.spawn.length))
+          errs.push(id + "." + mv.id + " → summon 缺 spawn");
+        if (mv.kind === "rain" && (mv.count == null || !mv.projectile))
+          errs.push(id + "." + mv.id + " → rain 缺 count/projectile");
+        if (mv.kind === "laser" && mv.sweep == null) errs.push(id + "." + mv.id + " → laser 缺 sweep");
+        if (mv.kind === "blink" && mv.blinkDist == null) errs.push(id + "." + mv.id + " → blink 缺 blinkDist");
+        if (mv.kind === "slam" && mv.shockRadius == null) warns.push(id + "." + mv.id + " 没有 shockRadius");
+        if (mv.phase === 2) p2++; else if (mv.phase !== 1) errs.push(id + "." + mv.id + " → phase 必须是 1 或 2");
+        if (mv.signature) sig++;
+      }
+      if (d.moves.length < 3) errs.push(id + " → 招式少于 3 个");
+      if (sig < 1) warns.push(id + " 没有标 signature 的招牌招");
+      const maxT = Math.max.apply(null, d.moves.flatMap((m) => SEC.map((k) => m[k]).filter((v) => typeof v === "number")));
+      rows.push({ id, name: d.name, biome: d.biome, size: d.w + "×" + d.h, poses: poses.length,
+                  moves: d.moves.length, p2, hp: d.hp, maxT: maxT, animN });
+    }
+    return { errs, warns, rows };
+  }
+
+  /* ---------------- 画布工具 ---------------- */
+  function spriteOf(bossId, poseName) {
+    const a = B.atlas[bossId];
+    if (!a || !a[poseName]) return null;
+    return a[poseName];
+  }
+  function blitInto(cv, sp, scale, groundY) {
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(sp.frames[0].canvas, 0, 0, sp.frames[0].canvas.width, sp.frames[0].canvas.height,
+      0, 0, cv.width, cv.height);
+    void scale; void groundY;
+  }
+  function cell(bossId, poseName, scale, note) {
+    const sp = spriteOf(bossId, poseName);
+    const wrap = document.createElement("div");
+    wrap.className = "cell";
+    const cv = document.createElement("canvas");
+    if (!sp) { wrap.innerHTML = "<b>" + poseName + " ✗</b>"; return wrap; }
+    cv.className = "cv";
+    cv.width = Math.round(sp.w * scale);
+    cv.height = Math.round(sp.h * scale);
+    cv.style.width = cv.width + "px";
+    cv.style.height = cv.height + "px";
+    const ctx = cv.getContext("2d");
+    ctx.drawImage(sp.frames[0].canvas, 0, 0, sp.frames[0].canvas.width, sp.frames[0].canvas.height,
+      0, 0, cv.width, cv.height);
+    // 脚底线 + 中轴，方便看有没有出框
+    ctx.save();
+    ctx.strokeStyle = "rgba(180,80,63,.55)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, cv.height - 0.5); ctx.lineTo(cv.width, cv.height - 0.5); ctx.stroke();
+    ctx.strokeStyle = "rgba(74,122,166,.35)";
+    ctx.beginPath(); ctx.moveTo(cv.width / 2, 0); ctx.lineTo(cv.width / 2, cv.height); ctx.stroke();
+    ctx.restore();
+    wrap.appendChild(cv);
+    const b = document.createElement("b"); b.textContent = poseName; wrap.appendChild(b);
+    if (note) { const i = document.createElement("i"); i.textContent = note; wrap.appendChild(i); }
+    return wrap;
+  }
+
+  /* ---------------- 渲染 ---------------- */
+  const chk = selfCheck();
+  const hud = document.getElementById("hud");
+  let h = "";
+  h += "<pre><b>自检结果</b>\n";
+  h += "错误：" + (chk.errs.length ? "<span class='bad'>" + chk.errs.length + " 条</span>" : "<span class='ok'>0 条 ✓</span>") + "\n";
+  if (chk.errs.length) h += chk.errs.map((e) => "  ✗ " + e).join("\n") + "\n";
+  h += "提示：" + (chk.warns.length ? chk.warns.join("；") : "无") + "\n\n";
+  h += "id".padEnd(15) + "名称".padEnd(8) + "体型".padEnd(10) + "姿势 招式 2阶段 HP   最大时序\n";  for (const r of chk.rows) {
+    h += r.id.padEnd(15) + r.name.padEnd(6) + r.size.padEnd(9) +
+         String(r.poses).padStart(3) + String(r.moves).padStart(5) + String(r.p2).padStart(5) +
+         String(r.hp).padStart(6) + "   " + r.maxT + "s" + "\n";
+  }
+  h += "</pre>";
+  h += "<div class='sub'>预渲染 " + (Object.keys(B.DEFS).length) + " 只 Boss / " +
+       Object.keys(B.DEFS).reduce((s, k) => s + Object.keys(B.DEFS[k].poses).length, 0) +
+       " 个姿势 × 3 boil 变体，共 " + buildMs + " ms（" + (typeof window.__DPR__) + "）</div>";
+  hud.innerHTML = h;
+
+  const out = document.getElementById("out");
+
+  /* --- 与小怪的画风对比 --- */
+  {
+    const sec = document.createElement("div");
+    sec.innerHTML = "<h2>① 画风对照：5 只小怪（上） vs 10 只 Boss 的待机（下，同一比例 0.55）</h2>";
+    const strip = document.createElement("div"); strip.className = "strip"; strip.id = "cmp";
+    const addM = (id) => {
+      const sp = M.atlas[id].idle1;
+      const wrap = document.createElement("div"); wrap.className = "cell";
+      const cv = document.createElement("canvas");
+      cv.width = sp.w; cv.height = sp.h; cv.className = "cv";
+      cv.getContext("2d").drawImage(sp.frames[0].canvas, 0, 0,
+        sp.frames[0].canvas.width, sp.frames[0].canvas.height, 0, 0, sp.w, sp.h);
+      wrap.appendChild(cv);
+      const b = document.createElement("b"); b.textContent = "怪:" + id; wrap.appendChild(b);
+      strip.appendChild(wrap);
+    };
+    for (const id in M.DEFS) addM(id);
+    const sep = document.createElement("div");
+    sep.style.cssText = "width:2px;align-self:stretch;background:#c9bfa6;margin:0 8px";
+    strip.appendChild(sep);
+    for (const id of ORDER) {
+      const sp = spriteOf(id, "idle1");
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(sp.w * 0.55); cv.height = Math.round(sp.h * 0.55); cv.className = "cv";
+      cv.getContext("2d").drawImage(sp.frames[0].canvas, 0, 0,
+        sp.frames[0].canvas.width, sp.frames[0].canvas.height, 0, 0, cv.width, cv.height);
+      const wrap = document.createElement("div"); wrap.className = "cell";
+      wrap.appendChild(cv);
+      const b = document.createElement("b"); b.textContent = id; wrap.appendChild(b);
+      strip.appendChild(wrap);
+    }
+    sec.appendChild(strip); out.appendChild(sec);
+  }
+
+  /* --- 剪影 / 体型梯度 --- */
+  {
+    const sec = document.createElement("div");
+    sec.innerHTML = "<h2>② 剪影与体型梯度：全部 10 只 idle1，同一比例 0.5，同一条地平线</h2>";
+    const strip = document.createElement("div"); strip.className = "strip"; strip.id = "sil";
+    for (const id of ORDER) {
+      const sp = spriteOf(id, "idle1");
+      const wrap = document.createElement("div"); wrap.className = "cell";
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(400 * 0.5); cv.height = Math.round(350 * 0.5); cv.className = "cv";
+      const ctx = cv.getContext("2d");
+      const s = 0.5;
+      ctx.drawImage(sp.frames[0].canvas, (cv.width - sp.w * s) / 2, cv.height - sp.h * s,
+        sp.w * s, sp.h * s);
+      ctx.save(); ctx.strokeStyle = "rgba(180,80,63,.6)"; ctx.beginPath();
+      ctx.moveTo(0, cv.height - 0.5); ctx.lineTo(cv.width, cv.height - 0.5); ctx.stroke(); ctx.restore();
+      wrap.appendChild(cv);
+      const b = document.createElement("b"); b.textContent = id + " " + B.DEFS[id].w + "×" + B.DEFS[id].h;
+      wrap.appendChild(b);
+      strip.appendChild(wrap);
+    }
+    sec.appendChild(strip); out.appendChild(sec);
+  }
+
+  /* --- 每只 Boss 的全姿势 + 招式表 --- */
+  for (const id of ORDER) {
+    const d = B.DEFS[id];
+    const sec = document.createElement("div");
+    sec.className = "card"; sec.id = "boss-" + id;
+    let head = "<div class='cardhead'>" + id + " · " + d.name +
+      " <em>第" + d.level + "关 " + d.biome + " · " + d.w + "×" + d.h + " · bodyH " + d.bodyH +
+      " · HP " + d.hp + " · 速度 " + d.speed + " · 接触伤害 " + d.contactDamage + "</em></div>";
+    head += "<div style='font-size:11px;margin-bottom:5px'>";
+    for (const mv of d.moves) {
+      head += "<span class='tag" + (mv.signature ? " sig" : "") + "'>" + mv.id + " / " + mv.kind +
+        " · " + mv.windup + "s+" + mv.active + "s+" + mv.recover + "s cd" + mv.cooldown + "s" +
+        (mv.phase === 2 ? " · P2" : "") + "</span>";
+    }
+    head += "</div>";
+    sec.innerHTML = head;
+    const row = document.createElement("div"); row.className = "row";
+    for (const p in d.poses) row.appendChild(cell(id, p, 1));
+    sec.appendChild(row);
+    out.appendChild(sec);
+
+    // 招牌招关键帧（放大看动作差）
+    const sigPoses = [];
+    for (const mv of d.moves) {
+      if (!mv.signature && !mv.phase === 2) continue;
+      for (const f of (mv.frames || [])) if (sigPoses.indexOf(f) < 0) sigPoses.push(f);
+    }
+    const sig = document.createElement("div");
+    sig.className = "card"; sig.id = "sig-" + id;
+    sig.innerHTML = "<div class='cardhead'>★ " + id + " 的招式关键帧 <em>" + sigPoses.join(" → ") + "</em></div>";
+    const srow = document.createElement("div"); srow.className = "row";
+    for (const p of sigPoses) srow.appendChild(cell(id, p, 1));
+    sig.appendChild(srow);
+    out.appendChild(sig);
+  }
+
+  window.__READY__ = true;
+})();
+</script>
+</body>
+</html>

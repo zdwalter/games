@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>插画预览台</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  body { padding: 40px 24px; }
+  .preview { width: min(1080px, 100%); margin: 0 auto; }
+  .preview-title { font-family: var(--font-hand); font-size: 22px; color: var(--ink-soft); margin-bottom: 22px; }
+</style>
+</head>
+<body>
+<!-- 公共滤镜 / 排线定义，必须与 index.html 保持一致 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="wob-s" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="wob-m" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="17" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="wob-l" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="31" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="water" x="-40%" y="-40%" width="180%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="4" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="4"/>
+    </filter>
+    <filter id="water-soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="4" seed="42" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="9"/>
+    </filter>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="hatch-45" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#574e45" stroke-width="1.1" stroke-linecap="round"/>
+    </pattern>
+    <pattern id="hatch-135" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#574e45" stroke-width="1.1" stroke-linecap="round"/>
+    </pattern>
+    <pattern id="hatch-cross" width="9" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 0V9M0 0H9" stroke="#574e45" stroke-width="0.9" stroke-linecap="round" opacity="0.9"/>
+      <path d="M0 9 9 0" stroke="#574e45" stroke-width="0.7" stroke-linecap="round" opacity="0.5"/>
+    </pattern>
+    <pattern id="hatch-soft" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#8a7e70" stroke-width="0.9" stroke-linecap="round"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="preview">
+  <p class="preview-title">插画预览台</p>
+  <!-- 把待检查的片段粘到下面这个 div 里 -->
+  <div class="cards" id="stage">
+  </div>
+</div>
+<script src="../js/main.js"></script>
+</body>
+</html>
